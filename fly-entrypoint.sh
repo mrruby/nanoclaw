@@ -4,8 +4,25 @@ set -euo pipefail
 mkdir -p /root/.nanobot
 chmod 700 /root/.nanobot || true
 
-# Generate config.json from Fly secret if available
+# Generate config.json from Fly secrets if available
 if [ -n "${AI_GATEWAY_API_KEY:-}" ]; then
+  # Build optional Telegram channels block
+  CHANNELS_BLOCK=""
+  if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then
+    ALLOW_FROM="${TELEGRAM_ALLOW_FROM:-}"
+    CHANNELS_BLOCK=$(cat <<CHAN
+,
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "$TELEGRAM_BOT_TOKEN",
+      "allowFrom": [${ALLOW_FROM}]
+    }
+  }
+CHAN
+)
+  fi
+
   cat > /root/.nanobot/config.json <<CONF
 {
   "providers": {
@@ -19,7 +36,7 @@ if [ -n "${AI_GATEWAY_API_KEY:-}" ]; then
       "model": "google/gemini-2.5-flash-lite",
       "provider": "custom"
     }
-  }
+  }${CHANNELS_BLOCK}
 }
 CONF
   chmod 600 /root/.nanobot/config.json
