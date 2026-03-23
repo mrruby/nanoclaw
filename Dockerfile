@@ -38,5 +38,7 @@ RUN mkdir -p /root/.nanobot
 # Gateway default port
 EXPOSE 18790
 
-ENTRYPOINT ["nanobot"]
-CMD ["status"]
+COPY fly-entrypoint.sh /usr/local/bin/fly-entrypoint.sh
+RUN chmod +x /usr/local/bin/fly-entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/fly-entrypoint.sh"]
+CMD ["gateway"]
