@@ -1,0 +1,17 @@
+app = "nanobot"
+primary_region = "waw"
+console_command = "/bin/sh"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[mounts]
+  source = "nanobot_data"
+  destination = "/root/.nanobot"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
+
+[[restart]]
+  policy = "always"
