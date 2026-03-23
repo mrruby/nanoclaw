@@ -9,6 +9,12 @@ console_command = "/bin/sh"
   source = "nanobot_data"
   destination = "/root/.nanobot"
 
+[http_service]
+  internal_port = 18790
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+
 [[vm]]
   size = "shared-cpu-1x"
   memory = "1gb"
