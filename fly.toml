@@ -1,5 +1,5 @@
-app = "nanobot"
-primary_region = "waw"
+app = "nanoclaw-bot"
+primary_region = "ams"
 console_command = "/bin/sh"
 
 [build]
