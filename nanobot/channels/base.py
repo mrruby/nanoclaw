@@ -23,6 +23,9 @@ class BaseChannel(ABC):
     name: str = "base"
     display_name: str = "Base"
     transcription_api_key: str = ""
+    transcription_gateway_api_key: str = ""
+    transcription_gateway_api_base: str = ""
+    transcription_gateway_model: str = "google/gemini-2.5-flash-lite"
 
     def __init__(self, config: Any, bus: MessageBus):
         """
@@ -37,17 +40,31 @@ class BaseChannel(ABC):
         self._running = False
 
     async def transcribe_audio(self, file_path: str | Path) -> str:
-        """Transcribe an audio file via Groq Whisper. Returns empty string on failure."""
-        if not self.transcription_api_key:
-            return ""
-        try:
-            from nanobot.providers.transcription import GroqTranscriptionProvider
+        """Transcribe an audio file. Tries Groq first, then the gateway provider."""
+        if self.transcription_api_key:
+            try:
+                from nanobot.providers.transcription import GroqTranscriptionProvider
 
-            provider = GroqTranscriptionProvider(api_key=self.transcription_api_key)
-            return await provider.transcribe(file_path)
-        except Exception as e:
-            logger.warning("{}: audio transcription failed: {}", self.name, e)
-            return ""
+                result = await GroqTranscriptionProvider(api_key=self.transcription_api_key).transcribe(file_path)
+                if result:
+                    return result
+            except Exception as e:
+                logger.warning("{}: Groq transcription failed: {}", self.name, e)
+
+        if self.transcription_gateway_api_key and self.transcription_gateway_api_base:
+            try:
+                from nanobot.providers.transcription import GatewayTranscriptionProvider
+
+                provider = GatewayTranscriptionProvider(
+                    api_key=self.transcription_gateway_api_key,
+                    api_base=self.transcription_gateway_api_base,
+                    model=self.transcription_gateway_model,
+                )
+                return await provider.transcribe(file_path)
+            except Exception as e:
+                logger.warning("{}: gateway transcription failed: {}", self.name, e)
+
+        return ""
 
     @abstractmethod
     async def start(self) -> None:

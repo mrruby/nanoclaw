@@ -42,11 +42,13 @@ _SYSTEM_PROMPT = (
     "You will be given the original task and the agent's response. "
     "Call the evaluate_notification tool to decide whether the user "
     "should be notified.\n\n"
-    "Notify when the response contains actionable information, errors, "
-    "completed deliverables, or anything the user explicitly asked to "
-    "be reminded about.\n\n"
-    "Suppress when the response is a routine status check with nothing "
-    "new, a confirmation that everything is normal, or essentially empty."
+    "ALWAYS notify when:\n"
+    "- The task is a user-requested reminder or timer\n"
+    "- The response contains actionable information, errors, or completed deliverables\n"
+    "- The user explicitly asked to be reminded or notified about something\n"
+    "- The task originated from a scheduled job / cron that the user set up\n\n"
+    "Only suppress when the response is a system-initiated routine health check "
+    "with nothing new, or is essentially empty."
 )
 
 

@@ -33,7 +33,7 @@ CHAN
   },
   "agents": {
     "defaults": {
-      "model": "google/gemini-2.5-flash-lite",
+      "model": "minimax/minimax-m2.7",
       "provider": "custom"
     }
   }${CHANNELS_BLOCK}
